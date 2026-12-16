@@ -347,15 +347,15 @@ tbody tr:last-child td {
     justify-content: flex-start;
 }
 
-.genre-list td:nth-child(-n+2), .resource-header h1, .page-header p {
+:is(.genre-list, .distributeur-list) td:nth-child(-n+2), .resource-header h1, .page-header p {
     overflow-wrap: anywhere;
 }
 
-.genre-list td:nth-child(-n+2) {
+:is(.genre-list, .distributeur-list) td:nth-child(-n+2) {
     min-width: 10rem;
 }
 
-.genre-list .resource-actions {
+:is(.genre-list, .distributeur-list) .resource-actions {
     min-width: 9rem;
 }
 

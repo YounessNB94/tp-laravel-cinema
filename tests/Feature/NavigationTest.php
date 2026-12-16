@@ -16,6 +16,7 @@ class NavigationTest extends TestCase
             ->assertDontSee('<nav', false)
             ->assertDontSee(route('films.index'))
             ->assertDontSee(route('genres.index'))
+            ->assertDontSee(route('distributeurs.index'))
             ->assertDontSee(route('seances.index'))
             ->assertDontSee(route('logout'));
     }
@@ -37,7 +38,12 @@ class NavigationTest extends TestCase
             $this->get($url)->assertOk();
         }
 
-        $this->assertSame(['Films' => route('films.index'), 'Genres' => route('genres.index'), 'Séances' => route('seances.index')], $links);
+        $this->assertSame([
+            'Films' => route('films.index'),
+            'Genres' => route('genres.index'),
+            'Distributeurs' => route('distributeurs.index'),
+            'Séances' => route('seances.index'),
+        ], $links);
     }
 
     public function test_active_section_follows_the_current_resource(): void
@@ -49,6 +55,7 @@ class NavigationTest extends TestCase
         foreach ([
             route('films.show', $film) => 'Catalogue',
             route('genres.show', $film->genre_id) => 'Catalogue',
+            route('distributeurs.index') => 'Catalogue',
             route('distributeurs.show', $film->distributeur_id) => 'Catalogue',
             route('seances.index') => 'Programmation',
             route('seances.create') => 'Programmation',

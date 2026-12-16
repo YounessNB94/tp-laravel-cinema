@@ -4,9 +4,16 @@
 
 @section('content')
     <div class="page-header">
-        <a href="{{ route('films.index') }}">← Retour au catalogue</a>
-        <h1>Distributeur · {{ $distributeur->nom }}</h1>
-        @if ($distributeur->description)
+        <a href="{{ route('distributeurs.index') }}">← Retour à la liste des distributeurs</a>
+        <div class="resource-header">
+            <h1>Distributeur · {{ $distributeur->nom }}</h1>
+            <div class="resource-actions">
+                <a href="{{ route('distributeurs.edit', $distributeur) }}">Modifier</a>
+                <x-delete-form :action="route('distributeurs.destroy', $distributeur)"
+                               :confirm="'Supprimer le distributeur « '.$distributeur->nom.' » ?'" />
+            </div>
+        </div>
+        @if ($distributeur->description !== null)
             <p>{{ $distributeur->description }}</p>
         @endif
     </div>

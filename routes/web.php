@@ -32,6 +32,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('genres.show');
 
+    Route::resource('distributeurs', DistributeurController::class)
+        ->except('show')
+        ->whereNumber('distributeur');
+
     Route::get('/distributeur/{id}', [DistributeurController::class, 'show'])
         ->whereNumber('id')
         ->name('distributeurs.show');
