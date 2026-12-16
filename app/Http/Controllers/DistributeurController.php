@@ -13,7 +13,7 @@ class DistributeurController extends Controller
         $films = $distributeur->films()
             ->with(['genre', 'distributeur'])
             ->orderBy('titre')
-            ->orderBy('id')
+            ->orderBy('id_film')
             ->paginate(10);
 
         return view('distributeurs.show', compact('distributeur', 'films'));

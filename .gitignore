@@ -61,3 +61,4 @@ CLAUDE.md
 *.tmp
 backup/
 backups/
+!database/sql/cinema_data.sql

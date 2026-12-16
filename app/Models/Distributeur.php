@@ -9,13 +9,21 @@ class Distributeur extends Model
 {
     protected $table = 'distributeurs';
 
+    protected $primaryKey = 'id_distributeur';
+
+    public $timestamps = false;
+
     protected $fillable = [
         'nom',
-        'description',
+        'telephone',
+        'adresse',
+        'cpostal',
+        'ville',
+        'pays',
     ];
 
     public function films(): HasMany
     {
-        return $this->hasMany(Film::class, 'distributeur_id');
+        return $this->hasMany(Film::class, 'id_distributeur', 'id_distributeur');
     }
 }

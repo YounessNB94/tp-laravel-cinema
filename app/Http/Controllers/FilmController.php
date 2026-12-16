@@ -11,7 +11,7 @@ class FilmController extends Controller
     {
         $films = Film::with(['genre', 'distributeur'])
             ->orderBy('titre')
-            ->orderBy('id')
+            ->orderBy('id_film')
             ->paginate(10);
 
         return view('films.index', compact('films'));

@@ -7,50 +7,57 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Seance extends Model
 {
+    /** Champ => [libellé affiché, nom de la fonction dans la table fonctions] */
     public const POSTES = [
-        'projectionniste_id' => 'Projectionniste',
-        'caissier_id' => 'Caissier',
-        'controleur_id' => 'Contrôleur',
+        'id_personne_ouvreur' => ['Ouvreur', 'hotesse'],
+        'id_personne_technicien' => ['Technicien', 'projectionniste'],
+        'id_personne_menage' => ['Ménage', 'agent entretien'],
     ];
 
     protected $table = 'seances';
 
+    public $timestamps = false;
+
     protected $fillable = [
-        'film_id',
-        'date_heure',
-        'salle',
-        'projectionniste_id',
-        'caissier_id',
-        'controleur_id',
+        'id_film',
+        'id_salle',
+        'id_personne_ouvreur',
+        'id_personne_technicien',
+        'id_personne_menage',
+        'debut_seance',
+        'fin_seance',
     ];
 
     protected function casts(): array
     {
         return [
-            'date_heure' => 'datetime',
+            'debut_seance' => 'datetime',
+            'fin_seance' => 'datetime',
         ];
     }
 
     public function film(): BelongsTo
     {
-        return $this->belongsTo(Film::class, 'film_id');
+        return $this->belongsTo(Film::class, 'id_film', 'id_film');
     }
 
-    public function projectionniste(): BelongsTo
+    public function salle(): BelongsTo
     {
-        return $this->belongsTo(
-            Employe::class,
-            'projectionniste_id'
-        );
+        return $this->belongsTo(Salle::class, 'id_salle', 'id_salle');
     }
 
-    public function caissier(): BelongsTo
+    public function ouvreur(): BelongsTo
     {
-        return $this->belongsTo(Employe::class, 'caissier_id');
+        return $this->belongsTo(Personne::class, 'id_personne_ouvreur', 'id_personne');
     }
 
-    public function controleur(): BelongsTo
+    public function technicien(): BelongsTo
     {
-        return $this->belongsTo(Employe::class, 'controleur_id');
+        return $this->belongsTo(Personne::class, 'id_personne_technicien', 'id_personne');
+    }
+
+    public function menage(): BelongsTo
+    {
+        return $this->belongsTo(Personne::class, 'id_personne_menage', 'id_personne');
     }
 }
