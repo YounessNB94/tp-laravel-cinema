@@ -1,7 +1,6 @@
 @php
-    $date = old('date', isset($seance) ? $seance->date_heure->format('Y-m-d') : '');
-    $heure = old('heure', isset($seance) ? $seance->date_heure->format('H:i') : '');
-    $salle = old('salle', $seance->salle ?? '');
+    $date = old('date', isset($seance) ? $seance->debut_seance->format('Y-m-d') : '');
+    $heure = old('heure', isset($seance) ? $seance->debut_seance->format('H:i') : '');
 @endphp
 
 <form class="seance-form" action="{{ isset($seance) ? route('seances.update', $seance) : route('seances.store') }}" method="POST">
@@ -14,13 +13,13 @@
         <legend>Projection</legend>
         <label>
             Film
-            <select name="film_id" required>
+            <select name="id_film" required>
                 <option value="">Choisir un film</option>
                 @foreach ($films as $film)
-                    <option value="{{ $film->id }}" @selected(old('film_id', $seance->film_id ?? null) == $film->id)>{{ $film->titre }}</option>
+                    <option value="{{ $film->id_film }}" @selected(old('id_film', $seance->id_film ?? null) == $film->id_film)>{{ $film->titre }}</option>
                 @endforeach
             </select>
-            <x-field-error field="film_id" />
+            <x-field-error field="id_film" />
         </label>
         <div class="seance-time">
             <label>
@@ -36,20 +35,25 @@
         </div>
         <label>
             Salle
-            <input name="salle" maxlength="255" placeholder="Ex. Salle 1" value="{{ is_string($salle) ? $salle : '' }}" required>
-            <x-field-error field="salle" />
+            <select name="id_salle" required>
+                <option value="">Choisir une salle</option>
+                @foreach ($salles as $salle)
+                    <option value="{{ $salle->id_salle }}" @selected(old('id_salle', $seance->id_salle ?? null) == $salle->id_salle)>{{ $salle->libelle() }}</option>
+                @endforeach
+            </select>
+            <x-field-error field="id_salle" />
         </label>
     </fieldset>
 
     <fieldset>
         <legend>Équipe</legend>
-        @foreach ($postes as $champ => $fonction)
+        @foreach ($postes as $champ => [$label, $fonction])
             <label>
-                {{ $fonction }}
+                {{ $label }}
                 <select name="{{ $champ }}" required>
                     <option value="">Choisir une personne</option>
                     @foreach ($employes->get($fonction, []) as $employe)
-                        <option value="{{ $employe->id }}" @selected(old($champ, $seance->{$champ} ?? null) == $employe->id)>
+                        <option value="{{ $employe->id_personne }}" @selected(old($champ, $seance->{$champ} ?? null) == $employe->id_personne)>
                             {{ $employe->personne->nom }} {{ $employe->personne->prenom }}
                         </option>
                     @endforeach

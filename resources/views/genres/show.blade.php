@@ -13,9 +13,6 @@
                                :confirm="'Supprimer le genre « '.$genre->nom.' » ?'" />
             </div>
         </div>
-        @if ($genre->description !== null)
-            <p>{{ $genre->description }}</p>
-        @endif
     </div>
 
     <h2>Films associés ({{ $films->total() }})</h2>

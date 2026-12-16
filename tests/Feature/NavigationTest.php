@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Film;
 use App\Models\User;
-use Database\Seeders\CinemaSeeder;
+use Database\Seeders\CinemaTestSeeder;
 use Dom\HTMLDocument;
 use Tests\TestCase;
 
@@ -49,14 +49,14 @@ class NavigationTest extends TestCase
     public function test_active_section_follows_the_current_resource(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->seed(CinemaSeeder::class);
+        $this->seed(CinemaTestSeeder::class);
         $film = Film::firstOrFail();
 
         foreach ([
             route('films.show', $film) => 'Catalogue',
-            route('genres.show', $film->genre_id) => 'Catalogue',
+            route('genres.show', $film->id_genre) => 'Catalogue',
             route('distributeurs.index') => 'Catalogue',
-            route('distributeurs.show', $film->distributeur_id) => 'Catalogue',
+            route('distributeurs.show', $film->id_distributeur) => 'Catalogue',
             route('seances.index') => 'Programmation',
             route('seances.create') => 'Programmation',
         ] as $url => $section) {

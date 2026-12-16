@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Models\Distributeur;
 use App\Models\Genre;
-use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,18 +14,13 @@ class FilmRequest extends FormRequest
     {
         return [
             'titre' => ['bail', 'required', 'string', 'max:255'],
-            'synopsis' => [
-                'bail', 'required', 'string',
-                function (string $attribute, string $value, Closure $fail): void {
-                    if (strlen($value) > 65535) {
-                        $fail('Le synopsis ne doit pas dépasser 65 535 octets.');
-                    }
-                },
-            ],
-            'duree' => ['bail', 'required', 'integer', 'between:1,65535'],
-            'date_sortie' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:1000-01-01'],
-            'genre_id' => ['bail', 'required', 'integer', Rule::exists(Genre::class, 'id')],
-            'distributeur_id' => ['bail', 'required', 'integer', Rule::exists(Distributeur::class, 'id')],
+            'resum' => ['nullable', 'string', 'max:255'],
+            'duree_minutes' => ['nullable', 'integer', 'between:1,2147483647'],
+            'annee_production' => ['nullable', 'integer', 'between:-2147483648,2147483647'],
+            'date_debut_affiche' => ['bail', 'nullable', 'date_format:Y-m-d', 'after_or_equal:1000-01-01'],
+            'date_fin_affiche' => ['bail', 'nullable', 'date_format:Y-m-d', 'after_or_equal:1000-01-01'],
+            'id_genre' => ['bail', 'nullable', 'integer', Rule::exists(Genre::class, 'id_genre')],
+            'id_distributeur' => ['bail', 'nullable', 'integer', Rule::exists(Distributeur::class, 'id_distributeur')],
         ];
     }
 
@@ -37,20 +31,15 @@ class FilmRequest extends FormRequest
             'titre.required' => 'Le titre est obligatoire.',
             'titre.string' => 'Le titre doit être du texte.',
             'titre.max' => 'Le titre ne doit pas dépasser 255 caractères.',
-            'synopsis.required' => 'Le synopsis est obligatoire.',
-            'synopsis.string' => 'Le synopsis doit être du texte.',
-            'duree.required' => 'La durée est obligatoire.',
-            'duree.integer' => 'La durée doit être un nombre entier de minutes.',
-            'duree.between' => 'La durée doit être comprise entre 1 et 65 535 minutes.',
-            'date_sortie.required' => 'La date de sortie est obligatoire.',
-            'date_sortie.date_format' => 'Saisissez une date de sortie valide.',
-            'date_sortie.after_or_equal' => 'L’année de sortie doit être comprise entre 1000 et 9999.',
-            'genre_id.required' => 'Sélectionnez un genre.',
-            'genre_id.integer' => 'Sélectionnez un genre valide.',
-            'genre_id.exists' => 'Le genre sélectionné est introuvable.',
-            'distributeur_id.required' => 'Sélectionnez un distributeur.',
-            'distributeur_id.integer' => 'Sélectionnez un distributeur valide.',
-            'distributeur_id.exists' => 'Le distributeur sélectionné est introuvable.',
+            'resum.string' => 'Le résumé doit être du texte.',
+            'resum.max' => 'Le résumé ne doit pas dépasser 255 caractères.',
+            'duree_minutes.between' => 'La durée doit être comprise entre 1 et 2 147 483 647 minutes.',
+            'annee_production.between' => 'L’année de production dépasse les limites autorisées.',
+            'integer' => 'Saisissez un nombre entier.',
+            'date_format' => 'Saisissez une date valide.',
+            'after_or_equal' => 'L’année doit être comprise entre 1000 et 9999.',
+            'id_genre.exists' => 'Le genre sélectionné est introuvable.',
+            'id_distributeur.exists' => 'Le distributeur sélectionné est introuvable.',
         ];
     }
 }

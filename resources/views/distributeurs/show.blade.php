@@ -13,9 +13,8 @@
                                :confirm="'Supprimer le distributeur « '.$distributeur->nom.' » ?'" />
             </div>
         </div>
-        @if ($distributeur->description !== null)
-            <p>{{ $distributeur->description }}</p>
-        @endif
+        <p>Téléphone · {{ $distributeur->telephone }}</p>
+        <p>{{ implode(' ', array_filter([$distributeur->adresse, $distributeur->cpostal, $distributeur->ville, $distributeur->pays])) }}</p>
     </div>
 
     <h2>Films associés ({{ $films->total() }})</h2>

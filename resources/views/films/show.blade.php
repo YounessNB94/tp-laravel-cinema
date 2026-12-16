@@ -9,14 +9,29 @@
             <h1>{{ $film->titre }}</h1>
             @include('films.actions')
         </div>
-        <p>Sortie le {{ $film->date_sortie->format('d/m/Y') }} · {{ $film->duree }} min</p>
-        <a class="genre" href="{{ route('genres.show', $film->genre) }}">{{ $film->genre->nom }}</a>
-        · Distribué par
-        <a href="{{ route('distributeurs.show', $film->distributeur) }}">{{ $film->distributeur->nom }}</a>
+        <p>
+            {{ $film->annee_production ? 'Production '.$film->annee_production : 'Année inconnue' }}
+            · {{ $film->duree_minutes ? $film->duree_minutes.' min' : 'durée inconnue' }}
+        </p>
+        @if ($film->date_debut_affiche)
+            <p>
+                À l'affiche du {{ $film->date_debut_affiche->format('d/m/Y') }}
+                @if ($film->date_fin_affiche)
+                    au {{ $film->date_fin_affiche->format('d/m/Y') }}
+                @endif
+            </p>
+        @endif
+        @if ($film->genre)
+            <a class="genre" href="{{ route('genres.show', $film->genre) }}">{{ $film->genre->nom }}</a>
+        @endif
+        @if ($film->distributeur)
+            · Distribué par
+            <a href="{{ route('distributeurs.show', $film->distributeur) }}">{{ $film->distributeur->nom }}</a>
+        @endif
     </div>
 
-    <h2>Synopsis</h2>
-    <p class="film-synopsis">{{ $film->synopsis }}</p>
+    <h2>Résumé</h2>
+    <p>{{ $film->resum ?: 'Aucun résumé disponible.' }}</p>
 
     <h2>Séances associées ({{ $seances->count() }})</h2>
     <div class="table-container">
@@ -32,9 +47,9 @@
             <tbody>
                 @forelse ($seances as $seance)
                     <tr>
-                        <td>{{ $seance->date_heure->format('d/m/Y') }}</td>
-                        <td>{{ $seance->date_heure->format('H:i') }}</td>
-                        <td>{{ $seance->salle }}</td>
+                        <td>{{ $seance->debut_seance->format('d/m/Y') }}</td>
+                        <td>{{ $seance->debut_seance->format('H:i') }} – {{ $seance->fin_seance->format('H:i') }}</td>
+                        <td>{{ $seance->salle?->libelle() ?? '—' }}</td>
                         <td><a href="{{ route('seances.show', $seance) }}">Consulter</a></td>
                     </tr>
                 @empty

@@ -13,7 +13,7 @@
             <thead>
                 <tr>
                     <th scope="col">Nom</th>
-                    <th scope="col">Description</th>
+                    <th scope="col">Téléphone</th>
                     <th scope="col">Films</th>
                     <th scope="col">Actions</th>
                 </tr>
@@ -22,7 +22,7 @@
                 @forelse ($distributeurs as $distributeur)
                     <tr>
                         <td>{{ $distributeur->nom }}</td>
-                        <td>{{ $distributeur->description ?? '—' }}</td>
+                        <td>{{ $distributeur->telephone ?? '—' }}</td>
                         <td>{{ $distributeur->films_count }}</td>
                         <td>
                             <div class="resource-actions">

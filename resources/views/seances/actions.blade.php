@@ -4,5 +4,5 @@
     @endif
     <a href="{{ route('seances.edit', $seance) }}">Modifier</a>
     <x-delete-form :action="route('seances.destroy', $seance)"
-                   :confirm="'Supprimer la séance de « '.$seance->film->titre.' » du '.$seance->date_heure->format('d/m/Y à H:i').' ('.$seance->salle.') ?'" />
+                   :confirm="'Supprimer la séance de « '.($seance->film?->titre ?? 'Film indisponible').' » du '.$seance->debut_seance->format('d/m/Y à H:i').' ('.($seance->salle?->libelle() ?? '—').') ?'" />
 </div>

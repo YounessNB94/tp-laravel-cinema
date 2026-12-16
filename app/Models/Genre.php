@@ -9,13 +9,14 @@ class Genre extends Model
 {
     protected $table = 'genres';
 
-    protected $fillable = [
-        'nom',
-        'description',
-    ];
+    protected $primaryKey = 'id_genre';
+
+    public $timestamps = false;
+
+    protected $fillable = ['nom'];
 
     public function films(): HasMany
     {
-        return $this->hasMany(Film::class, 'genre_id');
+        return $this->hasMany(Film::class, 'id_genre', 'id_genre');
     }
 }

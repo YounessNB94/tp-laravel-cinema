@@ -1,10 +1,10 @@
 @php
     $titre = old('titre', $film->titre ?? '');
-    $synopsis = old('synopsis', $film->synopsis ?? '');
-    $duree = old('duree', $film->duree ?? '');
-    $dateSortie = old('date_sortie', isset($film) ? $film->date_sortie->format('Y-m-d') : '');
-    $genreId = old('genre_id', $film->genre_id ?? null);
-    $distributeurId = old('distributeur_id', $film->distributeur_id ?? null);
+    $resum = old('resum', $film->resum ?? '');
+    $duree_minutes = old('duree_minutes', $film->duree_minutes ?? '');
+    $annee = old('annee_production', $film->annee_production ?? '');
+    $genreId = old('id_genre', $film->id_genre ?? null);
+    $distributeurId = old('id_distributeur', $film->id_distributeur ?? null);
 @endphp
 
 <form class="resource-form" method="POST"
@@ -19,52 +19,58 @@
            @error('titre') aria-invalid="true" aria-describedby="titre-error" @enderror>
     <x-field-error field="titre" />
 
-    <label for="synopsis">Synopsis</label>
-    <textarea id="synopsis" name="synopsis" rows="5" required
-              @error('synopsis') aria-invalid="true" aria-describedby="synopsis-error" @enderror>{{ is_string($synopsis) ? $synopsis : '' }}</textarea>
-    <x-field-error field="synopsis" />
+    <label for="resum">Résumé</label>
+    <textarea id="resum" name="resum" rows="5" maxlength="255"
+              @error('resum') aria-invalid="true" aria-describedby="resum-error" @enderror>{{ is_string($resum) ? $resum : '' }}</textarea>
+    <x-field-error field="resum" />
 
-    <label for="duree">Durée (en minutes)</label>
-    <input id="duree" name="duree" type="number" min="1" max="65535" required
-           value="{{ is_scalar($duree) ? $duree : '' }}"
-           @error('duree') aria-invalid="true" aria-describedby="duree-error" @enderror>
-    <x-field-error field="duree" />
+    <label for="duree_minutes">Durée (en minutes)</label>
+    <input id="duree_minutes" name="duree_minutes" type="number" min="1" max="2147483647"
+           value="{{ is_scalar($duree_minutes) ? $duree_minutes : '' }}"
+           @error('duree_minutes') aria-invalid="true" aria-describedby="duree_minutes-error" @enderror>
+    <x-field-error field="duree_minutes" />
 
-    <label for="date_sortie">Date de sortie</label>
-    <input id="date_sortie" name="date_sortie" type="date" min="1000-01-01" max="9999-12-31" required
-           value="{{ is_string($dateSortie) ? $dateSortie : '' }}"
-           @error('date_sortie') aria-invalid="true" aria-describedby="date_sortie-error" @enderror>
-    <x-field-error field="date_sortie" />
+    <label for="annee_production">Année de production</label>
+    <input id="annee_production" name="annee_production" type="number" value="{{ is_scalar($annee) ? $annee : '' }}">
+    <x-field-error field="annee_production" />
 
-    <label for="genre_id">Genre</label>
-    <select id="genre_id" name="genre_id" required @disabled($genres->isEmpty())
-            @error('genre_id') aria-invalid="true" aria-describedby="genre_id-error" @enderror>
+    @foreach (['date_debut_affiche' => 'Début d’affiche', 'date_fin_affiche' => 'Fin d’affiche'] as $champ => $label)
+        @php($date = old($champ, isset($film) ? $film->{$champ}?->format('Y-m-d') : ''))
+        <label for="{{ $champ }}">{{ $label }}</label>
+        <input id="{{ $champ }}" name="{{ $champ }}" type="date" min="1000-01-01" max="9999-12-31"
+               value="{{ is_string($date) ? $date : '' }}">
+        <x-field-error :field="$champ" />
+    @endforeach
+
+    <label for="id_genre">Genre</label>
+    <select id="id_genre" name="id_genre" @disabled($genres->isEmpty())
+            @error('id_genre') aria-invalid="true" aria-describedby="id_genre-error" @enderror>
         <option value="">Choisir un genre</option>
         @foreach ($genres as $genre)
-            <option value="{{ $genre->id }}" @selected($genreId == $genre->id)>{{ $genre->nom }}</option>
+            <option value="{{ $genre->getKey() }}" @selected(is_scalar($genreId) && (string) $genreId === (string) $genre->getKey())>{{ $genre->nom }}</option>
         @endforeach
     </select>
     @if ($genres->isEmpty())
         <p>Aucun genre disponible. <a href="{{ route('genres.create') }}">Créer un genre</a></p>
     @endif
-    <x-field-error field="genre_id" />
+    <x-field-error field="id_genre" />
 
-    <label for="distributeur_id">Distributeur</label>
-    <select id="distributeur_id" name="distributeur_id" required @disabled($distributeurs->isEmpty())
-            @error('distributeur_id') aria-invalid="true" aria-describedby="distributeur_id-error" @enderror>
+    <label for="id_distributeur">Distributeur</label>
+    <select id="id_distributeur" name="id_distributeur" @disabled($distributeurs->isEmpty())
+            @error('id_distributeur') aria-invalid="true" aria-describedby="id_distributeur-error" @enderror>
         <option value="">Choisir un distributeur</option>
         @foreach ($distributeurs as $distributeur)
-            <option value="{{ $distributeur->id }}" @selected($distributeurId == $distributeur->id)>{{ $distributeur->nom }}</option>
+            <option value="{{ $distributeur->getKey() }}" @selected(is_scalar($distributeurId) && (string) $distributeurId === (string) $distributeur->getKey())>{{ $distributeur->nom }}</option>
         @endforeach
     </select>
     @if ($distributeurs->isEmpty())
         <p>Aucun distributeur disponible. <a href="{{ route('distributeurs.create') }}">Créer un distributeur</a></p>
     @endif
-    <x-field-error field="distributeur_id" />
+    <x-field-error field="id_distributeur" />
 
     <div class="resource-actions">
         <a href="{{ route('films.index') }}">Annuler</a>
-        <x-action-button type="submit" :disabled="$genres->isEmpty() || $distributeurs->isEmpty()">
+        <x-action-button type="submit">
             {{ isset($film) ? 'Enregistrer les modifications' : 'Créer le film' }}
         </x-action-button>
     </div>

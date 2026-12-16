@@ -6,23 +6,23 @@ use App\Models\Distributeur;
 use App\Models\Film;
 use App\Models\Genre;
 use App\Models\User;
-use Database\Seeders\CinemaSeeder;
+use Database\Seeders\CinemaTestSeeder;
 use Dom\HTMLDocument;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class FilmTest extends TestCase
 {
-    /** @return array{titre: string, synopsis: string, duree: int, date_sortie: string, genre_id: int, distributeur_id: int} */
+    /** @return array{titre: string, resum: string, duree_minutes: int, date_debut_affiche: string, id_genre: int, id_distributeur: int} */
     private function filmData(): array
     {
         return [
             'titre' => 'Le voyage',
-            'synopsis' => 'Un voyage en mer.',
-            'duree' => 113,
-            'date_sortie' => '2099-12-24',
-            'genre_id' => Genre::create(['nom' => 'Voyage'])->id,
-            'distributeur_id' => Distributeur::create(['nom' => 'Rivage'])->id,
+            'resum' => 'Un voyage en mer.',
+            'duree_minutes' => 113,
+            'date_debut_affiche' => '2099-12-24',
+            'id_genre' => Genre::create(['nom' => 'Voyage'])->getKey(),
+            'id_distributeur' => Distributeur::create(['telephone' => '0102030405', 'nom' => 'Rivage'])->getKey(),
         ];
     }
 
@@ -56,12 +56,12 @@ class FilmTest extends TestCase
         $this->actingAs(User::factory()->create());
         $data = $this->filmData();
         Genre::create(['nom' => 'Animation']);
-        Distributeur::create(['nom' => 'Atlas']);
+        Distributeur::create(['telephone' => '0102030405', 'nom' => 'Atlas']);
         $response = $this->get(route('films.create'))->assertOk()
             ->assertSee('name="_token"', false)->assertSee(route('films.store'))
             ->assertSeeTextInOrder(['Animation', 'Voyage', 'Atlas', 'Rivage']);
         $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
-        foreach (['genre_id' => 'Voyage', 'distributeur_id' => 'Rivage'] as $field => $label) {
+        foreach (['id_genre' => 'Voyage', 'id_distributeur' => 'Rivage'] as $field => $label) {
             $option = $page->querySelector("#$field option[value='$data[$field]']");
             $this->assertSame($label, $option->textContent);
         }
@@ -72,18 +72,18 @@ class FilmTest extends TestCase
         $this->actingAs(User::factory()->create());
         $data = $this->filmData();
         $data['titre'] = str_repeat('é', 255);
-        $data['synopsis'] = str_repeat('a', 65535);
-        $data['duree'] = 65535;
+        $data['resum'] = str_repeat('a', 255);
+        $data['duree_minutes'] = 2147483647;
 
-        $this->post('/films', $data + ['id' => 999])->assertSessionHasNoErrors()
+        $this->post('/films', $data + ['id_film' => 999])->assertSessionHasNoErrors()
             ->assertRedirectToRoute('films.index')->assertSessionHas('success');
 
         $film = Film::sole();
-        $this->assertNotSame(999, $film->id);
-        $this->assertSame($data['date_sortie'], $film->date_sortie->toDateString());
-        $this->assertSame(65535, $film->duree);
+        $this->assertNotSame(999, $film->getKey());
+        $this->assertSame($data['date_debut_affiche'], $film->date_debut_affiche->toDateString());
+        $this->assertSame(2147483647, $film->duree_minutes);
         $this->assertSame($data['titre'], $film->titre);
-        $this->assertSame($data['synopsis'], $film->synopsis);
+        $this->assertSame($data['resum'], $film->resum);
         $this->assertSame('Voyage', $film->genre->nom);
         $this->assertSame('Rivage', $film->distributeur->nom);
     }
@@ -92,26 +92,26 @@ class FilmTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $data = $this->filmData();
-        $this->post('/films')->assertSessionHasErrors(array_keys($data));
+        $this->post('/films')->assertOnlyInvalid('titre');
         $this->post('/films', [
             'titre' => str_repeat('a', 256),
-            'synopsis' => str_repeat('é', 32768),
-            'duree' => 65536,
-            'date_sortie' => '2025-02-29',
-        ] + $data)->assertSessionHasErrors(['titre', 'synopsis', 'duree', 'date_sortie']);
+            'resum' => str_repeat('é', 32768),
+            'duree_minutes' => 2147483648,
+            'date_debut_affiche' => '2025-02-29',
+        ] + $data)->assertSessionHasErrors(['titre', 'resum', 'duree_minutes', 'date_debut_affiche']);
 
         foreach ([0, -1, '1.5'] as $duration) {
-            $this->post('/films', ['duree' => $duration] + $data)->assertOnlyInvalid('duree');
+            $this->post('/films', ['duree_minutes' => $duration] + $data)->assertOnlyInvalid('duree_minutes');
         }
-        $this->post('/films', ['date_sortie' => '0999-12-31'] + $data)->assertOnlyInvalid('date_sortie');
+        $this->post('/films', ['date_debut_affiche' => '0999-12-31'] + $data)->assertOnlyInvalid('date_debut_affiche');
         $this->assertDatabaseCount('films', 0);
     }
 
     public function test_unknown_genre_and_distributor_are_rejected(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->post('/films', ['genre_id' => 999, 'distributeur_id' => 999] + $this->filmData())
-            ->assertSessionHasErrors(['genre_id', 'distributeur_id']);
+        $this->post('/films', ['id_genre' => 999, 'id_distributeur' => 999] + $this->filmData())
+            ->assertSessionHasErrors(['id_genre', 'id_distributeur']);
         $this->assertDatabaseCount('films', 0);
     }
 
@@ -123,17 +123,17 @@ class FilmTest extends TestCase
         $update = route('films.update', $film);
         $data = $this->filmData();
         $data['titre'] = 'Nouveau titre';
-        $data['duree'] = 0;
+        $data['duree_minutes'] = 0;
         $first = $this->get($edit)->assertOk()->assertSee($update)->assertSee('value="PUT"', false)
-            ->assertSee('value="Le voyage"', false)->assertSeeText($film->synopsis)
+            ->assertSee('value="Le voyage"', false)->assertSeeText($film->resum)
             ->assertSee('value="113"', false)->assertSee('value="2099-12-24"', false);
         $second = $this->followingRedirects()->from($edit)->put($update, $data)->assertOk()
-            ->assertSeeText('La durée doit être comprise entre 1 et 65 535 minutes.')
+            ->assertSeeText('La durée doit être comprise entre 1 et 2 147 483 647 minutes.')
             ->assertSee('value="Nouveau titre"', false);
 
         foreach ([$first, $second] as $i => $response) {
             $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
-            foreach (['genre_id', 'distributeur_id'] as $field) {
+            foreach (['id_genre', 'id_distributeur'] as $field) {
                 $selected = $page->querySelector("#$field option[selected]");
                 $this->assertSame((string) ($i === 0 ? $film->$field : $data[$field]), $selected->getAttribute('value'));
             }
@@ -148,18 +148,18 @@ class FilmTest extends TestCase
         $oldGenre = $film->genre;
         $oldDistributor = $film->distributeur;
         $genre = Genre::create(['nom' => 'Action']);
-        $distributor = Distributeur::create(['nom' => 'Atlas']);
+        $distributor = Distributeur::create(['telephone' => '0102030405', 'nom' => 'Atlas']);
         $this->put(route('films.update', $film), [
-            'titre' => 'Nouvelle version', 'synopsis' => 'Nouvelle histoire', 'duree' => 1,
-            'date_sortie' => '2023-01-02', 'genre_id' => $genre->id, 'distributeur_id' => $distributor->id,
+            'titre' => 'Nouvelle version', 'resum' => 'Nouvelle histoire', 'duree_minutes' => 1,
+            'date_debut_affiche' => '2023-01-02', 'id_genre' => $genre->getKey(), 'id_distributeur' => $distributor->getKey(),
         ])->assertRedirectToRoute('films.index')->assertSessionHas('success');
         $this->assertSame('Nouvelle version', $film->refresh()->titre);
         $this->assertTrue($film->genre->is($genre));
         $this->assertTrue($film->distributeur->is($distributor));
         foreach (['genres' => [$oldGenre, $genre], 'distributeurs' => [$oldDistributor, $distributor]] as $list => [$old, $new]) {
-            $counts = $this->get(route($list.'.index'))->assertOk()->viewData($list)->pluck('films_count', 'id');
-            $this->assertSame(0, $counts[$old->id]);
-            $this->assertSame(1, $counts[$new->id]);
+            $counts = $this->get(route($list.'.index'))->assertOk()->viewData($list)->pluck('films_count', $old->getKeyName());
+            $this->assertSame(0, $counts[$old->getKey()]);
+            $this->assertSame(1, $counts[$new->getKey()]);
         }
     }
 
@@ -180,9 +180,9 @@ class FilmTest extends TestCase
     public function test_film_page_shows_only_its_screenings_and_existing_links(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->seed(CinemaSeeder::class);
+        $this->seed(CinemaTestSeeder::class);
         $film = Film::where('titre', 'Dernière Mission')->firstOrFail();
-        $this->get('/film/'.$film->id)->assertOk()
+        $this->get('/film/'.$film->getKey())->assertOk()
             ->assertSee(route('films.edit', $film))->assertSee(route('films.destroy', $film))
             ->assertSee(route('genres.show', $film->genre))->assertSee(route('distributeurs.show', $film->distributeur))
             ->assertSeeTextInOrder(['16/12/2026', '14:00', 'Salle 1'])->assertDontSeeText('Salle 2');
@@ -200,7 +200,7 @@ class FilmTest extends TestCase
     public function test_screenings_prevent_film_deletion(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->seed(CinemaSeeder::class);
+        $this->seed(CinemaTestSeeder::class);
         $film = Film::has('seances')->firstOrFail();
         $this->delete(route('films.destroy', $film))->assertRedirectToRoute('films.index')
             ->assertSessionHas('error', 'Impossible de supprimer ce film car des séances lui sont encore associées.');
@@ -211,10 +211,10 @@ class FilmTest extends TestCase
     public function test_foreign_key_violation_during_delete_is_handled(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->seed(CinemaSeeder::class);
+        $this->seed(CinemaTestSeeder::class);
         $film = Film::doesntHave('seances')->firstOrFail();
         DB::statement('CREATE TEMP TRIGGER attach_screening BEFORE DELETE ON films
-            BEGIN UPDATE seances SET film_id = OLD.id WHERE id = (SELECT MIN(id) FROM seances); END');
+            BEGIN SELECT RAISE(ABORT, \'FOREIGN KEY constraint failed\'); END');
         $this->delete(route('films.destroy', $film))->assertRedirectToRoute('films.index')
             ->assertSessionHas('error', 'Impossible de supprimer ce film car des séances lui sont encore associées.');
         $this->assertModelExists($film);

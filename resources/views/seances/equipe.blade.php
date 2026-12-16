@@ -1,6 +1,6 @@
-@foreach ([$seance->projectionniste, $seance->caissier, $seance->controleur] as $employe)
+@foreach (['ouvreur' => 'Ouvreur', 'technicien' => 'Technicien', 'menage' => 'Ménage'] as $poste => $label)
     <div>
-        <strong>{{ $employe->fonction->nom }}</strong>
-        {{ $employe->personne->nom }} {{ $employe->personne->prenom }}
+        <strong>{{ $label }}</strong>
+        {{ $seance->{$poste}?->nom }} {{ $seance->{$poste}?->prenom }}
     </div>
 @endforeach

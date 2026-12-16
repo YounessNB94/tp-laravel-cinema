@@ -23,10 +23,16 @@
             <tbody>
                 @forelse ($seances as $seance)
                     <tr>
-                        <td><a href="{{ route('films.show', $seance->film) }}">{{ $seance->film->titre }}</a></td>
-                        <td>{{ $seance->date_heure->format('d/m/Y') }}</td>
-                        <td>{{ $seance->date_heure->format('H:i') }}</td>
-                        <td>{{ $seance->salle }}</td>
+                        <td>
+                            @if ($seance->film)
+                                <a href="{{ route('films.show', $seance->film) }}">{{ $seance->film->titre }}</a>
+                            @else
+                                Film indisponible
+                            @endif
+                        </td>
+                        <td>{{ $seance->debut_seance->format('d/m/Y') }}</td>
+                        <td>{{ $seance->debut_seance->format('H:i') }} – {{ $seance->fin_seance->format('H:i') }}</td>
+                        <td>{{ $seance->salle?->libelle() ?? '—' }}</td>
                         <td>@include('seances.equipe')</td>
                         <td>@include('seances.actions', ['showLink' => true])</td>
                     </tr>

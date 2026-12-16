@@ -1,6 +1,5 @@
 @php
     $nom = old('nom', $distributeur->nom ?? '');
-    $description = old('description', $distributeur->description ?? '');
 @endphp
 
 <form class="resource-form" method="POST"
@@ -15,10 +14,14 @@
            @error('nom') aria-invalid="true" aria-describedby="nom-error" @enderror>
     <x-field-error field="nom" />
 
-    <label for="description">Description (facultative)</label>
-    <textarea id="description" name="description" rows="5"
-              @error('description') aria-invalid="true" aria-describedby="description-error" @enderror>{{ is_string($description) ? $description : '' }}</textarea>
-    <x-field-error field="description" />
+    @foreach (['telephone' => 'Téléphone', 'adresse' => 'Adresse', 'cpostal' => 'Code postal', 'ville' => 'Ville', 'pays' => 'Pays'] as $champ => $label)
+        @php($valeur = old($champ, $distributeur->{$champ} ?? ''))
+        <label for="{{ $champ }}">{{ $label }}</label>
+        <input id="{{ $champ }}" name="{{ $champ }}" maxlength="255" @required($champ === 'telephone')
+               value="{{ is_string($valeur) ? $valeur : '' }}"
+               @error($champ) aria-invalid="true" aria-describedby="{{ $champ }}-error" @enderror>
+        <x-field-error :field="$champ" />
+    @endforeach
 
     <div class="resource-actions">
         <a href="{{ route('distributeurs.index') }}">Annuler</a>

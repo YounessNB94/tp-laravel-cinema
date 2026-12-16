@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Film;
 use App\Models\User;
-use Database\Seeders\CinemaSeeder;
+use Database\Seeders\CinemaTestSeeder;
 use Tests\TestCase;
 
 class CatalogueTest extends TestCase
@@ -17,7 +17,7 @@ class CatalogueTest extends TestCase
 
     public function test_catalogue_links_and_pagination(): void
     {
-        $this->seed(CinemaSeeder::class);
+        $this->seed(CinemaTestSeeder::class);
         $film = Film::where('titre', 'Dernière Mission')->firstOrFail();
 
         $this->get('/films')->assertOk()
@@ -32,20 +32,20 @@ class CatalogueTest extends TestCase
 
     public function test_film_and_related_lists(): void
     {
-        $this->seed(CinemaSeeder::class);
+        $this->seed(CinemaTestSeeder::class);
         $film = Film::where('titre', 'Dernière Mission')->firstOrFail();
 
-        $this->get('/film/'.$film->id)->assertOk()
-            ->assertSeeText($film->titre)->assertSeeText($film->synopsis)
+        $this->get('/film/'.$film->getKey())->assertOk()
+            ->assertSeeText($film->titre)->assertSeeText($film->resum)
             ->assertSeeText('15/01/2025')->assertSeeText('120 min')
             ->assertSeeText('Action')->assertSeeText('Nova Pictures');
 
-        $this->get('/genre/'.$film->genre_id)->assertOk()
-            ->assertSeeText($film->genre->description)->assertSeeText($film->titre)
+        $this->get('/genre/'.$film->id_genre)->assertOk()
+            ->assertSeeText($film->genre->nom)->assertSeeText($film->titre)
             ->assertSeeText('Impact final')->assertDontSeeText('Lune artificielle');
 
-        $this->get('/distributeur/'.$film->distributeur_id)->assertOk()
-            ->assertSeeText($film->distributeur->description)->assertSeeText($film->titre)
+        $this->get('/distributeur/'.$film->id_distributeur)->assertOk()
+            ->assertSeeText($film->distributeur->telephone)->assertSeeText($film->titre)
             ->assertSeeText('Lune artificielle')->assertDontSeeText('Impact final');
     }
 

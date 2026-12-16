@@ -17,7 +17,7 @@ class FilmController extends Controller
     {
         $films = Film::with(['genre', 'distributeur'])
             ->orderBy('titre')
-            ->orderBy('id')
+            ->orderBy('id_film')
             ->paginate(10);
 
         return view('films.index', compact('films'));
@@ -39,7 +39,7 @@ class FilmController extends Controller
     {
         $film = Film::with(['genre', 'distributeur'])->findOrFail($id);
 
-        $seances = $film->seances()->orderBy('date_heure')->orderBy('id')->get();
+        $seances = $film->seances()->with('salle')->orderBy('debut_seance')->orderBy('id')->get();
 
         return view('films.show', compact('film', 'seances'));
     }
@@ -53,8 +53,8 @@ class FilmController extends Controller
     private function formOptions(): array
     {
         return [
-            'genres' => Genre::orderBy('nom')->orderBy('id')->get(['id', 'nom']),
-            'distributeurs' => Distributeur::orderBy('nom')->orderBy('id')->get(['id', 'nom']),
+            'genres' => Genre::orderBy('nom')->orderBy('id_genre')->get(['id_genre', 'nom']),
+            'distributeurs' => Distributeur::orderBy('nom')->orderBy('id_distributeur')->get(['id_distributeur', 'nom']),
         ];
     }
 
