@@ -13,7 +13,7 @@ class GenreController extends Controller
         $films = $genre->films()
             ->with(['genre', 'distributeur'])
             ->orderBy('titre')
-            ->orderBy('id')
+            ->orderBy('id_film')
             ->paginate(10);
 
         return view('genres.show', compact('genre', 'films'));

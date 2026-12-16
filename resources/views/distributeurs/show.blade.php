@@ -6,9 +6,12 @@
     <div class="page-header">
         <a href="{{ route('films.index') }}">← Retour au catalogue</a>
         <h1>Distributeur · {{ $distributeur->nom }}</h1>
-        @if ($distributeur->description)
-            <p>{{ $distributeur->description }}</p>
-        @endif
+        <p>
+            Tél. {{ $distributeur->telephone }}
+            @if ($distributeur->ville)
+                · {{ collect([$distributeur->adresse, $distributeur->cpostal, $distributeur->ville, $distributeur->pays])->filter()->implode(', ') }}
+            @endif
+        </p>
     </div>
 
     <h2>Films associés ({{ $films->total() }})</h2>
