@@ -21,24 +21,24 @@
                         <option value="{{ $film->id }}" @selected(old('film_id') == $film->id)>{{ $film->titre }}</option>
                     @endforeach
                 </select>
-                @error('film_id') <span role="alert">{{ $message }}</span> @enderror
+                <x-field-error field="film_id" />
             </label>
             <div class="seance-time">
                 <label>
                     Date
                     <input type="date" name="date" min="1000-01-01" max="9999-12-31" value="{{ is_string(old('date')) ? old('date') : '' }}" required>
-                    @error('date') <span role="alert">{{ $message }}</span> @enderror
+                    <x-field-error field="date" />
                 </label>
                 <label>
                     Heure
                     <input type="time" name="heure" value="{{ is_string(old('heure')) ? old('heure') : '' }}" required>
-                    @error('heure') <span role="alert">{{ $message }}</span> @enderror
+                    <x-field-error field="heure" />
                 </label>
             </div>
             <label>
                 Salle
                 <input name="salle" maxlength="255" placeholder="Ex. Salle 1" value="{{ is_string(old('salle')) ? old('salle') : '' }}" required>
-                @error('salle') <span role="alert">{{ $message }}</span> @enderror
+                <x-field-error field="salle" />
             </label>
         </fieldset>
 
@@ -55,14 +55,14 @@
                             </option>
                         @endforeach
                     </select>
-                    @error($champ) <span role="alert">{{ $message }}</span> @enderror
+                    <x-field-error :field="$champ" />
                 </label>
             @endforeach
         </fieldset>
 
         <div class="seance-actions">
             <a href="{{ route('seances.index') }}">Annuler</a>
-            <button class="seance-button" type="submit">Créer la séance</button>
+            <x-action-button type="submit">Créer la séance</x-action-button>
         </div>
     </form>
 @endsection

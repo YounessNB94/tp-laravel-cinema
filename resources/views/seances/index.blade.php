@@ -5,12 +5,8 @@
 @section('content')
     <div class="page-header seance-header">
         <h1>Séances</h1>
-        <a class="seance-button" href="{{ route('seances.create') }}">Nouvelle séance</a>
+        <x-action-button :href="route('seances.create')">Nouvelle séance</x-action-button>
     </div>
-
-    @if (session('success'))
-        <p class="seance-success" role="status">{{ session('success') }}</p>
-    @endif
 
     <div class="table-container">
         <table>
@@ -40,9 +36,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5">Aucune séance disponible.</td>
-                    </tr>
+                    <x-empty-row columns="5">Aucune séance disponible.</x-empty-row>
                 @endforelse
             </tbody>
         </table>

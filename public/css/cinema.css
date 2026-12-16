@@ -40,17 +40,32 @@ a:hover {
     letter-spacing: 3px;
 }
 
-.navbar nav {
+.navbar nav, .nav-links {
     display: flex;
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 12px 24px;
 }
 
-.navbar nav a {
+.nav-section > span {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.nav-section > span, .nav-links a {
     color: #a1a1aa;
 }
 
-.navbar nav a.active {
-    color: #ffffff;
+.nav-section.active > span, .nav-links a:hover {
+    color: #fca5a5;
+}
+
+.nav-links a[aria-current] {
+    color: #fff;
+    text-decoration: underline #f87171 2px;
+    text-underline-offset: 5px;
 }
 
 .container {
@@ -164,7 +179,8 @@ tbody tr:last-child td {
     gap: 16px;
 }
 
-.seance-button, .login-form button, .account button {
+.action-button {
+    display: inline-block;
     background: #b91c1c;
     color: #fff;
     font: inherit;
@@ -175,7 +191,7 @@ tbody tr:last-child td {
     cursor: pointer;
 }
 
-.seance-button:hover, .login-form button:hover, .account button:hover {
+.action-button:hover {
     background: #dc2626;
     color: #fff;
 }
@@ -227,12 +243,12 @@ tbody tr:last-child td {
     font: inherit;
 }
 
-.seance-form :focus-visible, .login-form :focus-visible, .account :focus-visible {
+.seance-form :focus-visible, .login-form :focus-visible, .navbar :focus-visible, .action-button:focus-visible {
     outline: 2px solid #f87171;
     outline-offset: 2px;
 }
 
-.seance-form [role="alert"], .login-form [role="alert"] {
+.field-error {
     color: #fca5a5;
     font-size: 14px;
 }
@@ -245,9 +261,21 @@ tbody tr:last-child td {
     gap: 24px;
 }
 
-.seance-success {
+.delete-form {
+    display: inline-block;
+}
+
+.flash {
     padding: 14px 18px;
     border-radius: 8px;
+}
+
+.flash-error {
+    color: #fecaca;
+    background: #3b2528;
+}
+
+.flash-success {
     color: #bbf7d0;
     background: #143427;
 }
@@ -308,7 +336,7 @@ tbody tr:last-child td {
         justify-content: space-between;
     }
 
-    .account {
+    .navbar nav, .account {
         width: 100%;
         justify-content: space-between;
     }

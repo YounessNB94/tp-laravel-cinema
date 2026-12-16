@@ -24,9 +24,7 @@
                     <td>{{ $film->date_sortie->format('d/m/Y') }}</td>
                 </tr>
             @empty
-                <tr>
-                    <td colspan="5">Aucun film disponible.</td>
-                </tr>
+                <x-empty-row columns="5">Aucun film disponible.</x-empty-row>
             @endforelse
         </tbody>
     </table>

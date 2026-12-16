@@ -12,32 +12,36 @@
 
     <header class="navbar">
         <div class="navbar-container">
-            <a href="{{ route('films.index') }}" class="logo">
-                CINEMA
-            </a>
-
             @auth
+                <a href="{{ route('films.index') }}" class="logo">CINEMA</a>
+
                 <nav aria-label="Navigation principale">
-                    <a href="{{ route('films.index') }}"
-                       class="{{ request()->routeIs('films.*') ? 'active' : '' }}">
-                        Films
-                    </a>
-                    <a href="{{ route('seances.index') }}"
-                       class="{{ request()->routeIs('seances.*') ? 'active' : '' }}">
-                        Séances
-                    </a>
+                    <x-nav-section title="Catalogue" :links="[
+                        'films' => 'Films',
+                        'genres' => 'Genres',
+                        'distributeurs' => 'Distributeurs',
+                    ]" />
+                    <x-nav-section title="Personnel" :links="[
+                        'personnes' => 'Personnes',
+                        'fonctions' => 'Fonctions',
+                        'employes' => 'Employés',
+                    ]" />
+                    <x-nav-section title="Programmation" :links="['seances' => 'Séances']" />
                 </nav>
 
                 <form class="account" method="POST" action="{{ route('logout') }}">
                     @csrf
                     <span>{{ auth()->user()->name }}</span>
-                    <button type="submit">Déconnexion</button>
+                    <x-action-button type="submit">Déconnexion</x-action-button>
                 </form>
+            @else
+                <span class="logo">CINEMA</span>
             @endauth
         </div>
     </header>
 
     <main class="container">
+        <x-flash-messages />
         @yield('content')
     </main>
 
