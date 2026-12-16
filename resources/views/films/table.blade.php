@@ -1,5 +1,5 @@
 <div class="table-container">
-    <table>
+    <table class="film-list">
         <thead>
             <tr>
                 <th>Titre</th>
@@ -7,7 +7,10 @@
                 <th>Distributeur</th>
                 <th>Durée</th>
                 <th>Année</th>
-                <th>À l'affiche</th>
+                <th>À l’affiche</th>
+                @if ($showActions ?? false)
+                    <th>Actions</th>
+                @endif
             </tr>
         </thead>
 
@@ -32,30 +35,15 @@
                     <td>{{ $film->duree_minutes ? $film->duree_minutes.' min' : '—' }}</td>
                     <td>{{ $film->annee_production ?: '—' }}</td>
                     <td>{{ $film->date_debut_affiche?->format('d/m/Y') ?? '—' }}</td>
+                    @if ($showActions ?? false)
+                        <td>@include('films.actions')</td>
+                    @endif
                 </tr>
             @empty
-                <tr>
-                    <td colspan="6">Aucun film disponible.</td>
-                </tr>
+                <x-empty-row :columns="($showActions ?? false) ? 7 : 6">Aucun film disponible.</x-empty-row>
             @endforelse
         </tbody>
     </table>
 </div>
 
-@if ($films->hasPages())
-    <nav class="pagination" aria-label="Pagination">
-        @if ($films->onFirstPage())
-            <span class="pagination-disabled">Précédent</span>
-        @else
-            <a href="{{ $films->previousPageUrl() }}">Précédent</a>
-        @endif
-
-        <span>Page {{ $films->currentPage() }} sur {{ $films->lastPage() }}</span>
-
-        @if ($films->hasMorePages())
-            <a href="{{ $films->nextPageUrl() }}">Suivant</a>
-        @else
-            <span class="pagination-disabled">Suivant</span>
-        @endif
-    </nav>
-@endif
+<x-pagination :paginator="$films" />

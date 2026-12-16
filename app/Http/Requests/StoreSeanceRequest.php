@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Employe;
 use App\Models\Film;
 use App\Models\Fonction;
+use App\Models\Personne;
 use App\Models\Salle;
 use App\Models\Seance;
 use Illuminate\Database\Query\Builder;
@@ -28,6 +29,7 @@ class StoreSeanceRequest extends FormRequest
             $rules[$champ] = [
                 'bail', 'required', 'integer',
                 'different:'.implode(',', $autres),
+                Rule::exists(Personne::class, 'id_personne'),
                 Rule::exists(Employe::class, 'id_personne')->where(
                     fn (Builder $query) => $query->whereIn(
                         'id_fonction',

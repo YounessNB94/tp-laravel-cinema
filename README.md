@@ -4,6 +4,7 @@ Cette application permet de consulter un catalogue de films et de programmer des
 
 ## Fonctionnalités
 
+- Accès réservé aux utilisateurs connectés, avec authentification par session et déconnexion depuis la barre de navigation.
 - Catalogue alphabétique paginé à 10 films par page, fiches avec synopsis, durée et date de sortie.
 - Fiches des genres et des distributeurs avec leurs films associés.
 - Séances triées par date et heure, avec salle et identité des trois employés.
@@ -80,9 +81,21 @@ Attendre que MySQL indique `healthy` dans la sortie de `sail ps`. Initialiser en
 ./vendor/bin/sail artisan migrate:status --no-interaction
 ```
 
-`DatabaseSeeder` appelle `CinemaSeeder`. Une installation neuve contient 15 films, 5 genres, 3 distributeurs, 6 employés, 3 fonctions et 3 séances. Ouvrir le [catalogue](http://localhost/films) et les [séances](http://localhost/seances).
+`DatabaseSeeder` appelle `CinemaSeeder`. Une installation neuve contient 15 films, 5 genres, 3 distributeurs, 6 employés, 3 fonctions et 3 séances. Créer ensuite le premier compte comme indiqué ci-dessous.
 
 Pour exécuter ces opérations séparément, utiliser `./vendor/bin/sail artisan migrate --no-interaction` puis `./vendor/bin/sail artisan db:seed --no-interaction`. Le seeding peut mettre à jour des données d’exemple. Il est inutile de le relancer à chaque démarrage.
+
+### 4. Créer un compte et se connecter
+
+Depuis la racine du projet, avec Sail démarré et les migrations appliquées, lancer cette commande dans un terminal interactif.
+
+```bash
+./vendor/bin/sail artisan user:create
+```
+
+Saisir le nom, une adresse e-mail unique, puis un mot de passe de 8 caractères minimum et sa confirmation. Les deux saisies du mot de passe sont masquées. Le modèle Laravel enregistre uniquement son empreinte. La commande crée un compte dans la base configurée et peut être relancée pour un autre utilisateur. Aucun compte de démonstration prédéfini ni formulaire d’inscription publique n’est fourni.
+
+Ouvrir la [page de connexion](http://localhost/login). Après connexion, l’application revient à la page demandée ou ouvre le [catalogue](http://localhost/films). Après cinq échecs pour la même adresse e-mail et la même adresse IP, patienter jusqu’à la fin de la fenêtre de 60 secondes. Le bouton **Déconnexion** ferme la session.
 
 ## Utilisation quotidienne
 
@@ -105,12 +118,17 @@ Une fois Sail démarré, exécuter la suite complète dans le conteneur. Les var
 ./vendor/bin/sail exec -T laravel.test bash -c 'DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test --compact'
 ```
 
-Les tests fonctionnels couvrent la pagination, les fiches et les erreurs 404, le tri des séances, les relations chargées, le formulaire, la validation des affectations et l’enregistrement. La base SQLite disparaît à la fin du processus.
+Les tests fonctionnels couvrent la création de comptes, la connexion, la protection des routes, la déconnexion, la pagination, les fiches et les erreurs 404, le tri des séances, les relations chargées, le formulaire, la validation des affectations et l’enregistrement. La base SQLite disparaît à la fin du processus.
 
 ## Routes de l’application
 
+Les deux routes de connexion sont réservées aux visiteurs. Toutes les autres routes du tableau exigent une session authentifiée.
+
 | Méthode | URL | Nom | Fonction |
 |---|---|---|---|
+| GET | `/login` | `login` | Formulaire de connexion |
+| POST | `/login` | `login.store` | Vérification des identifiants |
+| POST | `/logout` | `logout` | Déconnexion |
 | GET | `/` | — | Redirection vers `/films` |
 | GET | `/films` | `films.index` | Catalogue, page suivante avec `?page=2` |
 | GET | `/film/{id}` | `films.show` | Fiche du film |

@@ -40,17 +40,32 @@ a:hover {
     letter-spacing: 3px;
 }
 
-.navbar nav {
+.navbar nav, .nav-links {
     display: flex;
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 12px 24px;
 }
 
-.navbar nav a {
+.nav-section > span {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.nav-section > span, .nav-links a {
     color: #a1a1aa;
 }
 
-.navbar nav a.active {
-    color: #ffffff;
+.nav-section.active > span, .nav-links a:hover {
+    color: #fca5a5;
+}
+
+.nav-links a[aria-current] {
+    color: #fff;
+    text-decoration: underline #f87171 2px;
+    text-underline-offset: 5px;
 }
 
 .container {
@@ -156,7 +171,7 @@ tbody tr:last-child td {
     }
 }
 
-.seance-header, .seance-actions {
+.seance-header, .seance-actions, .resource-header, .resource-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -164,7 +179,8 @@ tbody tr:last-child td {
     gap: 16px;
 }
 
-.seance-button {
+.action-button {
+    display: inline-block;
     background: #b91c1c;
     color: #fff;
     font: inherit;
@@ -175,7 +191,7 @@ tbody tr:last-child td {
     cursor: pointer;
 }
 
-.seance-button:hover {
+.action-button:hover {
     background: #dc2626;
     color: #fff;
 }
@@ -186,7 +202,7 @@ tbody tr:last-child td {
     gap: 18px;
 }
 
-.seance-form {
+.seance-form, .resource-form {
     background: #18191e;
     border: 1px solid #303138;
     border-radius: 12px;
@@ -213,7 +229,8 @@ tbody tr:last-child td {
     margin-top: 16px;
 }
 
-.seance-form input, .seance-form select {
+.seance-form input, .seance-form select, .login-form input,
+.resource-form input, .resource-form textarea, .resource-form select {
     display: block;
     width: 100%;
     min-width: 0;
@@ -227,12 +244,12 @@ tbody tr:last-child td {
     font: inherit;
 }
 
-.seance-form :focus-visible {
+.resource-form :focus-visible, .seance-form :focus-visible, .login-form :focus-visible, .navbar :focus-visible, .action-button:focus-visible {
     outline: 2px solid #f87171;
     outline-offset: 2px;
 }
 
-.seance-form [role="alert"] {
+.field-error {
     color: #fca5a5;
     font-size: 14px;
 }
@@ -245,9 +262,21 @@ tbody tr:last-child td {
     gap: 24px;
 }
 
-.seance-success {
+.delete-form {
+    display: inline-block;
+}
+
+.flash {
     padding: 14px 18px;
     border-radius: 8px;
+}
+
+.flash-error {
+    color: #fecaca;
+    background: #3b2528;
+}
+
+.flash-success {
     color: #bbf7d0;
     background: #143427;
 }
@@ -263,4 +292,107 @@ tbody tr:last-child td {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
     }
+}
+
+.navbar-container, .account {
+    flex-wrap: wrap;
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+    overflow-wrap: anywhere;
+}
+
+.login-form {
+    max-width: 430px;
+    margin: 8vh auto;
+    padding: clamp(20px, 5vw, 36px);
+    background: #18191e;
+    border: 1px solid #303138;
+    border-radius: 12px;
+    color-scheme: dark;
+}
+
+.login-form h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.login-form label {
+    display: block;
+    margin-top: 20px;
+}
+
+.login-form button {
+    width: 100%;
+    margin-top: 28px;
+}
+
+@media (max-width: 700px) {
+    .navbar-container {
+        gap: 16px;
+        justify-content: space-between;
+    }
+
+    .navbar nav, .account {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+.resource-actions {
+    justify-content: flex-start;
+}
+
+:is(.genre-list, .distributeur-list) td:nth-child(-n+2), .resource-header h1, .page-header p {
+    overflow-wrap: anywhere;
+}
+
+:is(.genre-list, .distributeur-list) td:nth-child(-n+2) {
+    min-width: 10rem;
+}
+
+:is(.genre-list, .distributeur-list, .film-list) .resource-actions {
+    min-width: 9rem;
+}
+
+.resource-form {
+    max-width: 720px;
+}
+
+.resource-form label {
+    display: block;
+}
+
+.resource-form label ~ label {
+    margin-top: 20px;
+}
+
+.resource-form textarea {
+    height: auto;
+    padding-block: 10px;
+    resize: vertical;
+}
+
+.resource-form .resource-actions {
+    margin-top: 24px;
+    justify-content: flex-end;
+}
+
+.film-list td:first-child {
+    min-width: 10rem;
+    overflow-wrap: anywhere;
+}
+
+.film-synopsis {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.resource-form .action-button:disabled {
+    cursor: not-allowed;
+    background: #52525b;
 }

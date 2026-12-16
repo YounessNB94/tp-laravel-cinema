@@ -3,21 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\Seance;
-use Database\Seeders\CinemaSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\User;
+use Database\Seeders\CinemaTestSeeder;
 use Tests\TestCase;
 
 class SeanceTest extends TestCase
 {
-    use RefreshDatabase;
-
-    protected function beforeRefreshingDatabase(): void
+    protected function setUp(): void
     {
-        config([
-            'database.default' => 'sqlite',
-            'database.connections.sqlite.database' => ':memory:',
-            'database.connections.sqlite.url' => null,
-        ]);
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
     }
 
     public function test_navigation_and_empty_schedule(): void
@@ -28,20 +23,20 @@ class SeanceTest extends TestCase
 
     public function test_schedule_lists_films_and_staff_in_chronological_order(): void
     {
-        $this->seed(CinemaSeeder::class);
-        $seance = Seance::where('salle', 'Salle 1')->firstOrFail();
-        $seance->update(['date_heure' => '2026-12-16 21:30:00']);
+        $this->seed(CinemaTestSeeder::class);
+        $seance = Seance::where('id_salle', 1)->firstOrFail();
+        $seance->update(['debut_seance' => '2026-12-16 21:30:00']);
 
-        $this->expectsDatabaseQueryCount(11);
+        $this->expectsDatabaseQueryCount(6);
         $this->get('/seances')->assertOk()
-            ->assertSee(route('films.show', $seance->film_id))
+            ->assertSee(route('films.show', $seance->id_film))
             ->assertSeeTextInOrder([
                 'Au-delà des étoiles', '16/12/2026', '18:00', 'Salle 2',
-                'Bernard Emma', 'Thomas Léa', 'Richard Sarah',
+                'Thomas Léa', 'Bernard Emma', 'Richard Sarah',
                 'Dernière Mission', '16/12/2026', '21:30', 'Salle 1',
-                'Projectionniste', 'Martin Lucas', 'Caissier', 'Dubois Hugo', 'Contrôleur', 'Robert Adam',
+                'Ouvreur', 'Dubois Hugo', 'Technicien', 'Martin Lucas', 'Ménage', 'Robert Adam',
                 'Un dimanche de folie', '17/12/2026', '20:00', 'Salle 3',
-                'Martin Lucas', 'Thomas Léa', 'Robert Adam',
+                'Thomas Léa', 'Martin Lucas', 'Robert Adam',
             ]);
     }
 }

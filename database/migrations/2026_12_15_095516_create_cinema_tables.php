@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -11,8 +12,39 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    private const IMPORT_MIGRATION = '2026_12_16_140725_create_cinema1_schema';
+
+    private function wasImported(): bool
+    {
+        return DB::table('migrations')->where('migration', self::IMPORT_MIGRATION)->exists();
+    }
+
     public function up(): void
     {
+        if ($this->wasImported()) {
+            foreach ([
+                'abonnements' => ['id_abonnement', 'id_forfait', 'debut'],
+                'distributeurs' => ['id_distributeur', 'nom', 'telephone', 'adresse', 'cpostal', 'ville', 'pays'],
+                'employes' => ['id_employe', 'id_personne', 'id_fonction'],
+                'films' => ['id_film', 'id_genre', 'id_distributeur', 'titre', 'resum', 'date_debut_affiche', 'date_fin_affiche', 'duree_minutes', 'annee_production'],
+                'fonctions' => ['id_fonction', 'nom', 'salaire', 'cadre'],
+                'forfaits' => ['id_forfait', 'nom', 'resum', 'prix', 'duree_jours'],
+                'genres' => ['id_genre', 'nom'],
+                'historique_membre' => ['id_historique', 'id_membre', 'id_seance', 'date'],
+                'membres' => ['id_membre', 'id_personne', 'id_abonnement', 'date_inscription', 'debut_abonnement'],
+                'personnes' => ['id_personne', 'nom', 'prenom', 'date_naissance', 'email', 'adresse', 'cpostal', 'ville', 'pays'],
+                'reductions' => ['id_reduction', 'nom', 'date_debut', 'date_fin', 'pourcentage_reduction'],
+                'salles' => ['id_salle', 'numero_salle', 'nom_salle', 'etage_salle', 'places'],
+                'seances' => ['id', 'id_film', 'id_salle', 'id_personne_ouvreur', 'id_personne_technicien', 'id_personne_menage', 'debut_seance', 'fin_seance'],
+            ] as $table => $columns) {
+                if (! Schema::hasColumns($table, $columns)) {
+                    throw new RuntimeException("La table {$table} ne correspond pas au schéma cinema1.");
+                }
+            }
+
+            return;
+        }
+
         Schema::create('genres', function (Blueprint $table) {
             $table->increments('id_genre');
             $table->string('nom');
@@ -124,6 +156,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if ($this->wasImported()) {
+            throw new RuntimeException('Retour arrière bloqué pour préserver les données de cinema1.');
+        }
+
         foreach ([
             'reductions', 'historique_membre', 'membres', 'abonnements',
             'forfaits', 'seances', 'salles', 'employes', 'fonctions',
