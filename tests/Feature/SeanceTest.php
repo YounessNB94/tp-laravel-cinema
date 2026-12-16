@@ -3,21 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\Seance;
+use App\Models\User;
 use Database\Seeders\CinemaSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SeanceTest extends TestCase
 {
-    use RefreshDatabase;
-
-    protected function beforeRefreshingDatabase(): void
+    protected function setUp(): void
     {
-        config([
-            'database.default' => 'sqlite',
-            'database.connections.sqlite.database' => ':memory:',
-            'database.connections.sqlite.url' => null,
-        ]);
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
     }
 
     public function test_navigation_and_empty_schedule(): void

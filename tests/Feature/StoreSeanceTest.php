@@ -3,30 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\Seance;
+use App\Models\User;
 use Database\Seeders\CinemaSeeder;
 use Dom\HTMLDocument;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class StoreSeanceTest extends TestCase
 {
-    use RefreshDatabase;
-
     /** @var array<string, int|string> */
     private array $payload;
-
-    protected function beforeRefreshingDatabase(): void
-    {
-        config([
-            'database.default' => 'sqlite',
-            'database.connections.sqlite.database' => ':memory:',
-            'database.connections.sqlite.url' => null,
-        ]);
-    }
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->actingAs(User::factory()->create());
         $this->seed(CinemaSeeder::class);
         $this->payload = Seance::where('salle', 'Salle 1')->firstOrFail()
             ->only(['film_id', 'projectionniste_id', 'caissier_id', 'controleur_id'])

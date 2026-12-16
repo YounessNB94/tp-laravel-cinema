@@ -16,16 +16,24 @@
                 CINEMA
             </a>
 
-            <nav aria-label="Navigation principale">
-                <a href="{{ route('films.index') }}"
-                   class="{{ request()->routeIs('films.*') ? 'active' : '' }}">
-                    Films
-                </a>
-                <a href="{{ route('seances.index') }}"
-                   class="{{ request()->routeIs('seances.*') ? 'active' : '' }}">
-                    Séances
-                </a>
-            </nav>
+            @auth
+                <nav aria-label="Navigation principale">
+                    <a href="{{ route('films.index') }}"
+                       class="{{ request()->routeIs('films.*') ? 'active' : '' }}">
+                        Films
+                    </a>
+                    <a href="{{ route('seances.index') }}"
+                       class="{{ request()->routeIs('seances.*') ? 'active' : '' }}">
+                        Séances
+                    </a>
+                </nav>
+
+                <form class="account" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <span>{{ auth()->user()->name }}</span>
+                    <button type="submit">Déconnexion</button>
+                </form>
+            @endauth
         </div>
     </header>
 

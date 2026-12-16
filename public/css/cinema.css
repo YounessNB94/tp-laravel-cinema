@@ -164,7 +164,7 @@ tbody tr:last-child td {
     gap: 16px;
 }
 
-.seance-button {
+.seance-button, .login-form button, .account button {
     background: #b91c1c;
     color: #fff;
     font: inherit;
@@ -175,7 +175,7 @@ tbody tr:last-child td {
     cursor: pointer;
 }
 
-.seance-button:hover {
+.seance-button:hover, .login-form button:hover, .account button:hover {
     background: #dc2626;
     color: #fff;
 }
@@ -213,7 +213,7 @@ tbody tr:last-child td {
     margin-top: 16px;
 }
 
-.seance-form input, .seance-form select {
+.seance-form input, .seance-form select, .login-form input {
     display: block;
     width: 100%;
     min-width: 0;
@@ -227,12 +227,12 @@ tbody tr:last-child td {
     font: inherit;
 }
 
-.seance-form :focus-visible {
+.seance-form :focus-visible, .login-form :focus-visible, .account :focus-visible {
     outline: 2px solid #f87171;
     outline-offset: 2px;
 }
 
-.seance-form [role="alert"] {
+.seance-form [role="alert"], .login-form [role="alert"] {
     color: #fca5a5;
     font-size: 14px;
 }
@@ -262,5 +262,54 @@ tbody tr:last-child td {
     .seance-time {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
+    }
+}
+
+.navbar-container, .account {
+    flex-wrap: wrap;
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+    overflow-wrap: anywhere;
+}
+
+.login-form {
+    max-width: 430px;
+    margin: 8vh auto;
+    padding: clamp(20px, 5vw, 36px);
+    background: #18191e;
+    border: 1px solid #303138;
+    border-radius: 12px;
+    color-scheme: dark;
+}
+
+.login-form h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.login-form label {
+    display: block;
+    margin-top: 20px;
+}
+
+.login-form button {
+    width: 100%;
+    margin-top: 28px;
+}
+
+@media (max-width: 700px) {
+    .navbar-container {
+        gap: 16px;
+        justify-content: space-between;
+    }
+
+    .account {
+        width: 100%;
+        justify-content: space-between;
     }
 }
