@@ -17,8 +17,9 @@ Route::middleware('auth')->group(function () {
 
     Route::redirect('/', '/films');
 
-    Route::get('/films', [FilmController::class, 'index'])
-        ->name('films.index');
+    Route::resource('films', FilmController::class)
+        ->except('show')
+        ->whereNumber('film');
 
     Route::get('/film/{id}', [FilmController::class, 'show'])
         ->whereNumber('id')

@@ -230,7 +230,7 @@ tbody tr:last-child td {
 }
 
 .seance-form input, .seance-form select, .login-form input,
-.resource-form input, .resource-form textarea {
+.resource-form input, .resource-form textarea, .resource-form select {
     display: block;
     width: 100%;
     min-width: 0;
@@ -355,7 +355,7 @@ tbody tr:last-child td {
     min-width: 10rem;
 }
 
-:is(.genre-list, .distributeur-list) .resource-actions {
+:is(.genre-list, .distributeur-list, .film-list) .resource-actions {
     min-width: 9rem;
 }
 
@@ -367,7 +367,7 @@ tbody tr:last-child td {
     display: block;
 }
 
-.resource-form label[for="description"] {
+.resource-form label ~ label {
     margin-top: 20px;
 }
 
@@ -380,4 +380,19 @@ tbody tr:last-child td {
 .resource-form .resource-actions {
     margin-top: 24px;
     justify-content: flex-end;
+}
+
+.film-list td:first-child {
+    min-width: 10rem;
+    overflow-wrap: anywhere;
+}
+
+.film-synopsis {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.resource-form .action-button:disabled {
+    cursor: not-allowed;
+    background: #52525b;
 }
