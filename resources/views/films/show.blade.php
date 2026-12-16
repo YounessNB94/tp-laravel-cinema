@@ -26,6 +26,7 @@
                     <th scope="col">Date</th>
                     <th scope="col">Heure</th>
                     <th scope="col">Salle</th>
+                    <th scope="col">Séance</th>
                 </tr>
             </thead>
             <tbody>
@@ -34,9 +35,10 @@
                         <td>{{ $seance->date_heure->format('d/m/Y') }}</td>
                         <td>{{ $seance->date_heure->format('H:i') }}</td>
                         <td>{{ $seance->salle }}</td>
+                        <td><a href="{{ route('seances.show', $seance) }}">Consulter</a></td>
                     </tr>
                 @empty
-                    <x-empty-row columns="3">Aucune séance pour ce film.</x-empty-row>
+                    <x-empty-row columns="4">Aucune séance pour ce film.</x-empty-row>
                 @endforelse
             </tbody>
         </table>

@@ -17,6 +17,7 @@
                     <th scope="col">Heure</th>
                     <th scope="col">Salle</th>
                     <th scope="col">Équipe</th>
+                    <th scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -26,17 +27,11 @@
                         <td>{{ $seance->date_heure->format('d/m/Y') }}</td>
                         <td>{{ $seance->date_heure->format('H:i') }}</td>
                         <td>{{ $seance->salle }}</td>
-                        <td>
-                            @foreach ([$seance->projectionniste, $seance->caissier, $seance->controleur] as $employe)
-                                <div>
-                                    <strong>{{ $employe->fonction->nom }}</strong>
-                                    {{ $employe->personne->nom }} {{ $employe->personne->prenom }}
-                                </div>
-                            @endforeach
-                        </td>
+                        <td>@include('seances.equipe')</td>
+                        <td>@include('seances.actions', ['showLink' => true])</td>
                     </tr>
                 @empty
-                    <x-empty-row columns="5">Aucune séance disponible.</x-empty-row>
+                    <x-empty-row columns="6">Aucune séance disponible.</x-empty-row>
                 @endforelse
             </tbody>
         </table>

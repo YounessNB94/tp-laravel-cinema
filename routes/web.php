@@ -41,12 +41,6 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('distributeurs.show');
 
-    Route::get('/seances', [SeanceController::class, 'index'])
-        ->name('seances.index');
-
-    Route::get('/seances/create', [SeanceController::class, 'create'])
-        ->name('seances.create');
-
-    Route::post('/seances', [SeanceController::class, 'store'])
-        ->name('seances.store');
+    Route::resource('seances', SeanceController::class)
+        ->whereNumber('seance');
 });
