@@ -24,6 +24,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('films.show');
 
+    Route::resource('genres', GenreController::class)
+        ->except('show')
+        ->whereNumber('genre');
+
     Route::get('/genre/{id}', [GenreController::class, 'show'])
         ->whereNumber('id')
         ->name('genres.show');

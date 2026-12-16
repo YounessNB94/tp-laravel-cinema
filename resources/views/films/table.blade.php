@@ -30,27 +30,4 @@
     </table>
 </div>
 
-@if ($films->hasPages())
-    <nav class="pagination" aria-label="Pagination">
-        @if ($films->onFirstPage())
-            <span class="pagination-disabled">Précédent</span>
-        @else
-            <a href="{{ $films->previousPageUrl() }}">
-                Précédent
-            </a>
-        @endif
-
-        <span>
-            Page {{ $films->currentPage() }}
-            sur {{ $films->lastPage() }}
-        </span>
-
-        @if ($films->hasMorePages())
-            <a href="{{ $films->nextPageUrl() }}">
-                Suivant
-            </a>
-        @else
-            <span class="pagination-disabled">Suivant</span>
-        @endif
-    </nav>
-@endif
+<x-pagination :paginator="$films" />

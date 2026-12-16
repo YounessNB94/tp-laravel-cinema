@@ -171,7 +171,7 @@ tbody tr:last-child td {
     }
 }
 
-.seance-header, .seance-actions {
+.seance-header, .seance-actions, .resource-header, .resource-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -202,7 +202,7 @@ tbody tr:last-child td {
     gap: 18px;
 }
 
-.seance-form {
+.seance-form, .resource-form {
     background: #18191e;
     border: 1px solid #303138;
     border-radius: 12px;
@@ -229,7 +229,8 @@ tbody tr:last-child td {
     margin-top: 16px;
 }
 
-.seance-form input, .seance-form select, .login-form input {
+.seance-form input, .seance-form select, .login-form input,
+.resource-form input, .resource-form textarea {
     display: block;
     width: 100%;
     min-width: 0;
@@ -243,7 +244,7 @@ tbody tr:last-child td {
     font: inherit;
 }
 
-.seance-form :focus-visible, .login-form :focus-visible, .navbar :focus-visible, .action-button:focus-visible {
+.resource-form :focus-visible, .seance-form :focus-visible, .login-form :focus-visible, .navbar :focus-visible, .action-button:focus-visible {
     outline: 2px solid #f87171;
     outline-offset: 2px;
 }
@@ -340,4 +341,43 @@ tbody tr:last-child td {
         width: 100%;
         justify-content: space-between;
     }
+}
+
+.resource-actions {
+    justify-content: flex-start;
+}
+
+.genre-list td:nth-child(-n+2), .resource-header h1, .page-header p {
+    overflow-wrap: anywhere;
+}
+
+.genre-list td:nth-child(-n+2) {
+    min-width: 10rem;
+}
+
+.genre-list .resource-actions {
+    min-width: 9rem;
+}
+
+.resource-form {
+    max-width: 720px;
+}
+
+.resource-form label {
+    display: block;
+}
+
+.resource-form label[for="description"] {
+    margin-top: 20px;
+}
+
+.resource-form textarea {
+    height: auto;
+    padding-block: 10px;
+    resize: vertical;
+}
+
+.resource-form .resource-actions {
+    margin-top: 24px;
+    justify-content: flex-end;
 }
